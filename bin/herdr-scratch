@@ -21,6 +21,7 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 ROOT="$HOME/.cache/claude-scratch"
+LOG="$HOME/.cache/claude-scratch.log"
 SPACE_LABEL="scratch"
 mkdir -p "$ROOT"
 ROOT=$(cd "$ROOT" && pwd -P)
@@ -67,8 +68,9 @@ drop_scratch() {
     pane=$(scratch_pane) || die "the focused pane is not a scratch Claude"
     info=$(pane_json "$pane")
     dir=$(jq -r '.cwd' <<<"$info")
-    herdr tab close "$(jq -r '.tab_id' <<<"$info")" >/dev/null
+    # the folder first: closing the tab also closes the popup this runs in
     remove_dir "$dir"
+    herdr tab close "$(jq -r '.tab_id' <<<"$info")" >/dev/null
 }
 
 # Claude keeps a project's transcripts in ~/.claude/projects/<path with every
@@ -81,14 +83,33 @@ pick_dir() {
         --header "the scratch Claude restarts there with the same conversation"
 }
 
+log() { printf '%s keep: %s\n' "$(date '+%F %T')" "$*" >>"$LOG"; }
+
+# Picks where to keep it, then hands the work to a process of its own: closing
+# the scratch tab also closes the popup this runs in, which would end the keep
+# half way (transcript not moved, nothing restarted).
 keep_scratch() {
-    local pane info dir target sid src space new
+    local pane target
     pane=$(scratch_pane) || die "the focused pane is not a scratch Claude"
-    info=$(pane_json "$pane")
-    dir=$(jq -r '.cwd' <<<"$info")
     target=${1:-$(pick_dir)} || exit 0
     [[ -n $target ]] || exit 0
     target=$(cd "$target" && pwd -P) || die "no such directory: $1"
+    # it says when it has its own session; only then may this popup close
+    local ready
+    ready=$(mktemp "${TMPDIR:-/tmp}/herdr-scratch.XXXXXX")
+    rm -f "$ready"
+    python3 -c 'import os, sys; os.setsid(); open(sys.argv[1], "w").close(); os.execvp(sys.argv[2], sys.argv[2:])' \
+        "$ready" "$0" _keep "$pane" "$target" </dev/null >>"$LOG" 2>&1 &
+    for _ in $(seq 50); do [[ -e $ready ]] && break; sleep 0.1; done
+    rm -f "$ready"
+}
+
+keep_detached() {
+    local pane=$1 target=$2 info dir sid src space new
+    log "pane $pane to $target"
+    info=$(pane_json "$pane") || { log "pane $pane is gone"; exit 1; }
+    dir=$(jq -r '.cwd' <<<"$info")
+    [[ $(dirname "$dir") == "$ROOT" ]] || { log "$dir is not a scratch folder"; exit 1; }
     sid=$(jq -r 'select(.agent_session.kind == "id") | .agent_session.value // empty' <<<"$info")
 
     # stop it first, so its transcript is complete before it moves
@@ -100,9 +121,16 @@ keep_scratch() {
         if [[ -f $src ]]; then
             mkdir -p "$(project_dir "$target")"
             mv "$src" "$(project_dir "$target")/"
+            # its subagents' transcripts live beside it, in a folder named after it
+            [[ -d $(project_dir "$dir")/$sid ]] && mv "$(project_dir "$dir")/$sid" "$(project_dir "$target")/"
             rmdir "$(project_dir "$dir")" 2>/dev/null || true
             resume=(--resume "$sid")
+            log "moved $sid to $(project_dir "$target")"
+        else
+            log "no transcript for $sid in $(project_dir "$dir"): starting a new conversation"
         fi
+    else
+        log "the scratch Claude reported no session: starting a new conversation"
     fi
 
     # like herdr-new: a tab in the space already working in that directory, else a new space
@@ -118,6 +146,7 @@ keep_scratch() {
             | jq -r '.result.root_pane.pane_id')
     fi
     herdr pane run "$new" "claude ${resume[*]:-}" >/dev/null
+    log "claude ${resume[*]:-} in $new"
     remove_dir "$dir"
 }
 
@@ -137,6 +166,7 @@ case ${1:-} in
     new) new_scratch ;;
     drop) drop_scratch ;;
     keep) shift; keep_scratch "$@" ;;
+    _keep) shift; keep_detached "$@" ;;
     "") if scratch_pane >/dev/null; then menu; else new_scratch; fi ;;
     *) die "usage: herdr-scratch [new | drop | keep [DIR]]" ;;
 esac
