@@ -31,6 +31,16 @@ command = "~/.local/bin/herdr-sessionizer"
 width = "70%"
 height = "60%"
 
+# Throwaway Claude (bin/herdr-scratch): anywhere, a new Claude in a fresh folder
+# as a tab in the "scratch" space; inside one, a menu to keep it (restart in a
+# directory with the same conversation) or throw it away.
+[[keys.command]]
+key = "prefix+shift+s"
+type = "popup"
+command = "~/.local/bin/herdr-scratch"
+width = "70%"
+height = "50%"
+
 [[keys.command]]
 key = "prefix+a"
 type = "plugin_action"
@@ -117,6 +127,8 @@ sidebar_width = 38
 sidebar_max_width = 48
 prompt_new_tab_name = false
 window_title = "{workspace}"
+# Right panel (herdr fork, prefix+shift+b): ct's read of the focused pane's Claude.
+right_panel_command = "/Users/andre/go/bin/ct panel"
 
 # Space rows. $hv_a1..$hv_a6 are workspace metadata herdr-views writes: one
 # indented line per agent in that space, so the panel reads as a tree. Not

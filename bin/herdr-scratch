@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# herdr-scratch: throwaway Claude sessions you can keep.
+#
+#   herdr-scratch          in a scratch session: a menu (keep it in a directory,
+#                          throw it away, another one); anywhere else: a new one
+#   herdr-scratch new      a new scratch Claude: a tab in the "scratch" space,
+#                          in a fresh folder under ~/.cache/claude-scratch
+#   herdr-scratch drop     stop the focused scratch Claude, close its tab and
+#                          delete its folder (its transcript stays in ~/.claude,
+#                          so `claude --resume` still finds it)
+#   herdr-scratch keep [DIR]
+#                          restart the focused scratch Claude in DIR (picked
+#                          with fzf when not given) with the same conversation:
+#                          its transcript moves to DIR's Claude project, it opens
+#                          in DIR's space like herdr-new, and the scratch goes
+#
+# Bound to prefix+shift+s as a popup. herdr gives commands the focused pane in
+# HERDR_ACTIVE_PANE_ID.
+
+set -euo pipefail
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+ROOT="$HOME/.cache/claude-scratch"
+SPACE_LABEL="scratch"
+mkdir -p "$ROOT"
+ROOT=$(cd "$ROOT" && pwd -P)
+
+die() { echo "herdr-scratch: $*" >&2; exit 1; }
+
+pane_json() { herdr pane get "$1" | jq -c '.result.pane'; }
+
+# The focused pane, if it is a scratch Claude: its folder is a direct child of ROOT.
+scratch_pane() {
+    local pane=${HERDR_ACTIVE_PANE_ID:-} cwd
+    [[ -n $pane ]] || return 1
+    cwd=$(pane_json "$pane" | jq -r '.cwd // empty')
+    [[ -n $cwd && $(dirname "$cwd") == "$ROOT" ]] || return 1
+    echo "$pane"
+}
+
+new_scratch() {
+    local dir space pane name
+    name="scratch-$(date +%H%M%S)"
+    dir=$(mktemp -d "$ROOT/$name.XXXX")
+    space=$(herdr workspace list | jq -r --arg l "$SPACE_LABEL" \
+        '.result.workspaces[] | select(.label == $l) | .workspace_id' | head -1)
+    if [[ -n $space ]]; then
+        pane=$(herdr tab create --workspace "$space" --cwd "$dir" --label "$name" --focus \
+            | jq -r '.result.root_pane.pane_id')
+        herdr workspace focus "$space" >/dev/null
+    else
+        pane=$(herdr workspace create --cwd "$dir" --label "$SPACE_LABEL" --focus \
+            | jq -r '.result.root_pane.pane_id')
+        herdr tab rename "$(herdr pane get "$pane" | jq -r '.result.pane.tab_id')" "$name" >/dev/null
+    fi
+    herdr pane run "$pane" claude >/dev/null
+}
+
+# Deletes a scratch folder, never anything outside ROOT.
+remove_dir() {
+    local dir=$1
+    [[ -n $dir && $(dirname "$dir") == "$ROOT" && -d $dir ]] && rm -rf -- "$dir"
+}
+
+drop_scratch() {
+    local pane info dir
+    pane=$(scratch_pane) || die "the focused pane is not a scratch Claude"
+    info=$(pane_json "$pane")
+    dir=$(jq -r '.cwd' <<<"$info")
+    herdr tab close "$(jq -r '.tab_id' <<<"$info")" >/dev/null
+    remove_dir "$dir"
+}
+
+# Claude keeps a project's transcripts in ~/.claude/projects/<path with every
+# character that is not a letter or digit turned into ->.
+project_dir() { echo "$HOME/.claude/projects/$(sed 's/[^A-Za-z0-9]/-/g' <<<"$1")"; }
+
+pick_dir() {
+    { find "$HOME/github" -mindepth 2 -maxdepth 2 -type d -not -name '.*' 2>/dev/null | sort
+      echo "$HOME"; } | fzf --prompt "keep it in > " --height 100% \
+        --header "the scratch Claude restarts there with the same conversation"
+}
+
+keep_scratch() {
+    local pane info dir target sid src space new
+    pane=$(scratch_pane) || die "the focused pane is not a scratch Claude"
+    info=$(pane_json "$pane")
+    dir=$(jq -r '.cwd' <<<"$info")
+    target=${1:-$(pick_dir)} || exit 0
+    [[ -n $target ]] || exit 0
+    target=$(cd "$target" && pwd -P) || die "no such directory: $1"
+    sid=$(jq -r 'select(.agent_session.kind == "id") | .agent_session.value // empty' <<<"$info")
+
+    # stop it first, so its transcript is complete before it moves
+    herdr tab close "$(jq -r '.tab_id' <<<"$info")" >/dev/null
+    resume=()
+    if [[ -n $sid ]]; then
+        src="$(project_dir "$dir")/$sid.jsonl"
+        for _ in 1 2 3 4 5 6 7 8 9 10; do [[ -f $src ]] && break; sleep 0.2; done
+        if [[ -f $src ]]; then
+            mkdir -p "$(project_dir "$target")"
+            mv "$src" "$(project_dir "$target")/"
+            rmdir "$(project_dir "$dir")" 2>/dev/null || true
+            resume=(--resume "$sid")
+        fi
+    fi
+
+    # like herdr-new: a tab in the space already working in that directory, else a new space
+    space=$(herdr pane list | jq -r --arg d "$target" '
+        .result.panes | group_by(.workspace_id) | map(.[0])
+        | map(select(.cwd == $d)) | first | .workspace_id // empty')
+    if [[ -n $space ]]; then
+        new=$(herdr tab create --workspace "$space" --cwd "$target" --focus \
+            | jq -r '.result.root_pane.pane_id')
+        herdr workspace focus "$space" >/dev/null
+    else
+        new=$(herdr workspace create --cwd "$target" --label "$(basename "$target")" --focus \
+            | jq -r '.result.root_pane.pane_id')
+    fi
+    herdr pane run "$new" "claude ${resume[*]:-}" >/dev/null
+    remove_dir "$dir"
+}
+
+menu() {
+    local choice
+    choice=$(printf '%s\n' "keep it: restart in a directory with this conversation" \
+        "throw it away" "another scratch Claude" \
+        | fzf --prompt "scratch > " --height 100% --no-sort) || exit 0
+    case $choice in
+        keep*) keep_scratch ;;
+        throw*) drop_scratch ;;
+        another*) new_scratch ;;
+    esac
+}
+
+case ${1:-} in
+    new) new_scratch ;;
+    drop) drop_scratch ;;
+    keep) shift; keep_scratch "$@" ;;
+    "") if scratch_pane >/dev/null; then menu; else new_scratch; fi ;;
+    *) die "usage: herdr-scratch [new | drop | keep [DIR]]" ;;
+esac

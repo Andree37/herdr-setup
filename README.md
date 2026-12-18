@@ -42,6 +42,7 @@ And in this repo:
 | `config.toml` | herdr config: keys for everything above, sidebar tree, Agents panel as a "needs you" queue |
 | `bin/herdr-sessionizer` | `prefix+f`: jump to an open tab or start claude in any project under `~/github` |
 | `bin/herdr-new` | start another claude session in a folder, as a new space or tab |
+| `bin/herdr-scratch` | `prefix+shift+s`: a throwaway claude in a fresh folder (the "scratch" space); inside one, keep it in a directory with its conversation, or throw it away |
 | `bin/herdr-agents` | `save` before a reboot, `up` after it: brings every agent back into its conversation |
 
 ## Changing things
