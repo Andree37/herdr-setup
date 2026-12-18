@@ -2,25 +2,25 @@ onboarding = false
 
 # tmux-style: a workspace is a session (one per project, claude in it),
 # a tab is a window. prefix+f opens projects / starts sessions; the herdr-views
-# plugin (github.com/Andree37/herdr-views) adds prefix+a agents, prefix+p PRs, prefix+shift+l links,
+# plugin (github.com/Andree37/herdr-views) adds prefix+a agents, prefix+p PRs, prefix+y links,
 # a tree of agents under each space, and an Agents panel of only blocked/done.
+# Every key is prefix + one key, no shift.
 
 [keys]
 prefix = "ctrl+space"
 
 previous_tab = "prefix+["
 next_tab = "prefix+]"
-previous_workspace = "prefix+shift+9"   # prefix+( like tmux
-next_workspace = "prefix+shift+0"       # prefix+)
+previous_workspace = "prefix+,"
+next_workspace = "prefix+."
 cycle_pane_previous = "prefix+left"
 cycle_pane_next = "prefix+right"
 toggle_sidebar = "prefix+b"
-rename_tab = "prefix+ctrl+t"   # prefix+shift+t opens code-tree below the agent
+rename_tab = "prefix+ctrl+t"
 # Defaults moved to prefix+ctrl+<same letter>, their keys went to plugins:
 settings = "prefix+ctrl+s"                  # prefix+s is the spaces tree
 open_notification_target = "prefix+ctrl+o"  # prefix+o is back
 goto = "prefix+ctrl+g"                      # prefix+g is lazygit
-new_worktree = "prefix+ctrl+shift+g"        # prefix+shift+g is lazygit below
 
 # Picker: open tabs with their agent's state (blocked and done first), then
 # every ~/github/<org>/<repo>.
@@ -35,7 +35,7 @@ height = "60%"
 # as a tab in the "scratch" space; inside one, a menu to keep it (restart in a
 # directory with the same conversation) or throw it away.
 [[keys.command]]
-key = "prefix+shift+s"
+key = "prefix+d"
 type = "popup"
 command = "~/.local/bin/herdr-scratch"
 width = "70%"
@@ -60,7 +60,7 @@ command = "local.herdr-views.open-prs"
 description = "my pull requests"
 
 [[keys.command]]
-key = "prefix+shift+l"   # prefix+shift+r is herdr's reload_config
+key = "prefix+y"
 type = "plugin_action"
 command = "local.herdr-views.open-refs"
 description = "links this agent mentioned"
@@ -74,7 +74,7 @@ command = "local.herdr-views.back"
 description = "back to the previous pane"
 
 [[keys.command]]
-key = "prefix+shift+o"
+key = "prefix+u"
 type = "plugin_action"
 command = "local.herdr-views.forward"
 description = "forward again"
@@ -92,7 +92,8 @@ type = "plugin_action"
 command = "andree37.intercom.open"
 description = "intercom"
 
-# code-tree (herdr-ct plugin): the project's work tree beside this agent.
+# code-tree (herdr-ct plugin): the project's work tree beside this agent, and
+# the panel (a short read of each tab's conversation on the right).
 [[keys.command]]
 key = "prefix+t"
 type = "plugin_action"
@@ -100,22 +101,10 @@ command = "andree37.ct.open"
 description = "code-tree beside this agent"
 
 [[keys.command]]
-key = "prefix+shift+a"
-type = "plugin_action"
-command = "andree37.ct.away"
-description = "what every Claude did while you were away"
-
-[[keys.command]]
-key = "prefix+shift+b"
+key = "prefix+m"
 type = "plugin_action"
 command = "andree37.ct.panel"
 description = "code-tree panel in every tab (show or hide)"
-
-[[keys.command]]
-key = "prefix+shift+t"   # rename_tab moved to prefix+ctrl+t
-type = "plugin_action"
-command = "andree37.ct.open-below"
-description = "code-tree below this agent"
 
 # lazygit (herdr-lazygit plugin): beside the agent, in its repo. Same key jumps
 # to it, or closes it when you are on it.
@@ -124,12 +113,6 @@ key = "prefix+g"
 type = "plugin_action"
 command = "andree37.lazygit.toggle"
 description = "lazygit beside this agent"
-
-[[keys.command]]
-key = "prefix+shift+g"
-type = "plugin_action"
-command = "andree37.lazygit.toggle-below"
-description = "lazygit below this agent"
 
 [ui]
 sidebar_start_collapsed = false

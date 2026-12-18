@@ -14,7 +14,7 @@
 #                          its transcript moves to DIR's Claude project, it opens
 #                          in DIR's space like herdr-new, and the scratch goes
 #
-# Bound to prefix+shift+s as a popup. herdr gives commands the focused pane in
+# Bound to prefix+d as a popup. herdr gives commands the focused pane in
 # HERDR_ACTIVE_PANE_ID.
 
 set -euo pipefail

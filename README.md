@@ -33,10 +33,10 @@ It does:
 |---|---|
 | [code-tree](https://github.com/Andree37/code-tree) | `ct`: a dependency graph of the work in a repo, shared by you and your agents |
 | [intercom](https://github.com/Andree37/intercom) | `ic`: agent sessions (and you) message each other |
-| [herdr-ct](https://github.com/Andree37/herdr-ct) | `prefix+t`: code-tree pane beside the agent; `prefix+shift+b`: the code-tree panel on the right of every Claude tab; `prefix+shift+a`: what every Claude did while you were away |
+| [herdr-ct](https://github.com/Andree37/herdr-ct) | `prefix+t`: code-tree pane beside the agent; `prefix+m`: the code-tree panel on the right of every Claude tab |
 | [herdr-intercom](https://github.com/Andree37/herdr-intercom) | `prefix+i`: intercom pane |
-| [herdr-lazygit](https://github.com/Andree37/herdr-lazygit) | `prefix+g`: lazygit beside the agent, in its repo (same key jumps to it or closes it); `prefix+shift+g` below |
-| [herdr-views](https://github.com/Andree37/herdr-views) | `prefix+a` agents, `prefix+s` spaces tree, `prefix+p` PRs, `prefix+shift+l` links, `prefix+o` / `prefix+shift+o` back and forward, `prefix+n` the agent that needs you |
+| [herdr-lazygit](https://github.com/Andree37/herdr-lazygit) | `prefix+g`: lazygit beside the agent, in its repo (same key jumps to it or closes it) |
+| [herdr-views](https://github.com/Andree37/herdr-views) | `prefix+a` agents, `prefix+s` spaces tree, `prefix+p` PRs, `prefix+y` links, `prefix+o` / `prefix+u` back and forward, `prefix+n` the agent that needs you |
 
 And in this repo:
 
@@ -45,7 +45,7 @@ And in this repo:
 | `config.toml` | herdr config: keys for everything above, sidebar tree, Agents panel as a "needs you" queue |
 | `bin/herdr-sessionizer` | `prefix+f`: jump to an open tab or start claude in any project under `~/github` |
 | `bin/herdr-new` | start another claude session in a folder, as a new space or tab |
-| `bin/herdr-scratch` | `prefix+shift+s`: a throwaway claude in a fresh folder (the "scratch" space); inside one, keep it in a directory with its conversation, or throw it away |
+| `bin/herdr-scratch` | `prefix+d`: a throwaway claude in a fresh folder (the "scratch" space); inside one, keep it in a directory with its conversation, or throw it away |
 | `bin/herdr-agents` | `save` before a reboot, `up` after it: brings every agent back into its conversation |
 
 ## Changing things
