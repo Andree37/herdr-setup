@@ -17,11 +17,7 @@ safe.
 
 It does:
 
-- missing dependencies through Homebrew: `go`, `python3`, `jq`, `fzf`, `gh`, `lazygit`, `xz` (Rust
-  you install yourself, from rustup.rs)
-- herdr as [the fork](https://github.com/Andree37/herdr) (`herdr 0.9.5-ct`): cloned next to the others
-  and built with its `scripts/install-fork.sh` when herdr is missing, is stock, or the fork moved;
-  a running herdr switches to it live
+- missing dependencies through Homebrew: `go`, `python3`, `jq`, `fzf`, `gh`, `lazygit`, and herdr itself
 - clones each component repo next to this one (`~/github/Andree37/<repo>`, or `$HERDR_SRC`), or pulls
   the latest if it is already there; a repo with uncommitted or unpushed work is left alone
 - `ct` and `ic` (`go install`) and both tools' Claude Code hooks
@@ -34,7 +30,7 @@ It does:
 |---|---|
 | [code-tree](https://github.com/Andree37/code-tree) | `ct`: a dependency graph of the work in a repo, shared by you and your agents |
 | [intercom](https://github.com/Andree37/intercom) | `ic`: agent sessions (and you) message each other |
-| [herdr-ct](https://github.com/Andree37/herdr-ct) | `prefix+t`: code-tree pane beside the agent |
+| [herdr-ct](https://github.com/Andree37/herdr-ct) | `prefix+t`: code-tree pane beside the agent; `prefix+shift+b`: the code-tree panel on the right of every Claude tab |
 | [herdr-intercom](https://github.com/Andree37/herdr-intercom) | `prefix+i`: intercom pane |
 | [herdr-lazygit](https://github.com/Andree37/herdr-lazygit) | `prefix+g`: lazygit beside the agent, in its repo (same key jumps to it or closes it); `prefix+shift+g` below |
 | [herdr-views](https://github.com/Andree37/herdr-views) | `prefix+a` agents, `prefix+s` spaces tree, `prefix+p` PRs, `prefix+shift+l` links, `prefix+o` / `prefix+shift+o` back and forward, `prefix+n` the agent that needs you |

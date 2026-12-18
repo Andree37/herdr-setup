@@ -28,7 +28,7 @@ export PATH="$HOME/.local/bin:$HOME/go/bin:/opt/homebrew/bin:/usr/local/bin:$PAT
 
 say "dependencies"
 missing=()
-for tool in git go python3 jq fzf gh lazygit xz; do
+for tool in git go python3 jq fzf gh lazygit; do
   command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -43,16 +43,18 @@ if [ ${#missing[@]} -gt 0 ]; then
     exit 1
   fi
 fi
-if ! command -v cargo >/dev/null 2>&1; then
-  echo "missing: cargo, to build the herdr fork. Install Rust from https://rustup.rs, then run this again." >&2
-  [ "$dry" = 1 ] || exit 1
+# Stock herdr; a build of the old fork (version *-ct) is replaced by it too.
+if ! command -v herdr >/dev/null 2>&1 || herdr --version 2>/dev/null | grep -q -- '-ct'; then
+  say "herdr (to ~/.local/bin)"
+  if [ "$dry" = 1 ]; then echo "  would run: curl -fsSL https://herdr.dev/install.sh | sh"
+  else curl -fsSL https://herdr.dev/install.sh | sh; fi
 fi
 gh auth status >/dev/null 2>&1 || echo "note: run \`gh auth login\` so herdr-views can show your PRs"
 
 # ---------------------------------------------------------------- sources
 
 say "repos in $src"
-for name in herdr "${tools[@]}" "${plugins[@]}"; do
+for name in "${tools[@]}" "${plugins[@]}"; do
   dir="$src/$name"
   if [ ! -d "$dir/.git" ]; then
     run git clone -q "https://github.com/Andree37/$name.git" "$dir"
@@ -67,26 +69,6 @@ for name in herdr "${tools[@]}" "${plugins[@]}"; do
     echo "  $name could not fast-forward (local commits or no upstream): left as it is"
   fi
 done
-
-# ---------------------------------------------------------------- herdr
-
-# The fork (Andree37/herdr), built from source. Its install script records the
-# commit it built; it is rebuilt when herdr is missing, is not the fork, or the
-# checkout is at another commit. A checkout with uncommitted work is never
-# built from here (it would hand running sessions over to work in progress).
-say "herdr (the fork, to ~/.local/bin)"
-installed="$(herdr --version 2>/dev/null || true)"
-built="$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/herdr-fork/installed-commit" 2>/dev/null || true)"
-head="$(git -C "$src/herdr" rev-parse HEAD 2>/dev/null || true)"
-if [[ $installed == *-ct* ]] && [ -n "$head" ] && [ "$built" = "$head" ]; then
-  echo "  ${installed#herdr } is up to date"
-elif [ -d "$src/herdr/.git" ] && [ -n "$(git -C "$src/herdr" status --porcelain)" ]; then
-  echo "  $src/herdr has uncommitted changes: not built (run its scripts/install-fork.sh yourself)"
-elif [ "$dry" = 1 ]; then
-  echo "  would run: $src/herdr/scripts/install-fork.sh --no-pull"
-elif ! "$src/herdr/scripts/install-fork.sh" --no-pull; then
-  echo "  the herdr fork was not built or installed; the rest of the setup goes on" >&2
-fi
 
 # ---------------------------------------------------------------- tools
 
