@@ -131,6 +131,12 @@ window_title = "{workspace}"
 right_panel_command = "/Users/andre/go/bin/ct panel"
 # Open on every attach; prefix+shift+b still hides it for that client.
 right_panel_start_open = true
+# Right of the tabs: the question the focused Claude waits on (else its
+# chapter), and unread intercom messages. Each disappears when it has nothing.
+tab_bar_right = [
+  { type = "command", command = "/Users/andre/go/bin/ct line --width 60", interval_seconds = 3 },
+  { type = "command", command = "/Users/andre/go/bin/ic unread", interval_seconds = 5 },
+]
 
 # Space rows. $hv_a1..$hv_a6 are workspace metadata herdr-views writes: one
 # indented line per agent in that space, so the panel reads as a tree. Not
