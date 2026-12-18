@@ -31,6 +31,8 @@ missing=()
 for tool in git go python3 jq fzf gh lazygit; do
   command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
+# herdr-views' notifications jump to the agent when clicked through it (macOS)
+[ "$(uname -s)" = Darwin ] && ! command -v terminal-notifier >/dev/null 2>&1 && missing+=(terminal-notifier)
 if [ ${#missing[@]} -gt 0 ]; then
   if command -v brew >/dev/null 2>&1; then
     pkgs=()

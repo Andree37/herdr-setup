@@ -100,6 +100,12 @@ command = "andree37.ct.open"
 description = "code-tree beside this agent"
 
 [[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+command = "andree37.ct.away"
+description = "what every Claude did while you were away"
+
+[[keys.command]]
 key = "prefix+shift+b"
 type = "plugin_action"
 command = "andree37.ct.panel"
