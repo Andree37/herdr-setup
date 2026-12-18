@@ -17,7 +17,9 @@ safe.
 
 It does:
 
-- missing dependencies through Homebrew: `go`, `python3`, `jq`, `fzf`, `gh`, `lazygit`, and herdr itself
+- missing dependencies through Homebrew: `go`, `python3`, `jq`, `fzf`, `gh`, `lazygit`
+- herdr, when it is missing: the release binary from GitHub (version pinned in `install.sh`), checked
+  against its published sha256 before it goes to `~/.local/bin/herdr`. `herdr update` keeps it current
 - clones each component repo next to this one (`~/github/Andree37/<repo>`, or `$HERDR_SRC`), or pulls
   the latest if it is already there; a repo with uncommitted or unpushed work is left alone
 - `ct` and `ic` (`go install`) and both tools' Claude Code hooks
