@@ -17,7 +17,11 @@ safe.
 
 It does:
 
-- missing dependencies through Homebrew: `go`, `python3`, `jq`, `fzf`, `gh`, `lazygit`, and herdr itself
+- missing dependencies through Homebrew: `go`, `python3`, `jq`, `fzf`, `gh`, `lazygit`, `xz` (Rust
+  you install yourself, from rustup.rs)
+- herdr as [the fork](https://github.com/Andree37/herdr) (`herdr 0.9.5-ct`): cloned next to the others
+  and built with its `scripts/install-fork.sh` when herdr is missing, is stock, or the fork moved;
+  a running herdr switches to it live
 - clones each component repo next to this one (`~/github/Andree37/<repo>`, or `$HERDR_SRC`), or pulls
   the latest if it is already there; a repo with uncommitted or unpushed work is left alone
 - `ct` and `ic` (`go install`) and both tools' Claude Code hooks

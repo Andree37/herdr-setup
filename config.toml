@@ -129,6 +129,8 @@ prompt_new_tab_name = false
 window_title = "{workspace}"
 # Right panel (herdr fork, prefix+shift+b): ct's read of the focused pane's Claude.
 right_panel_command = "/Users/andre/go/bin/ct panel"
+# Open on every attach; prefix+shift+b still hides it for that client.
+right_panel_start_open = true
 
 # Space rows. $hv_a1..$hv_a6 are workspace metadata herdr-views writes: one
 # indented line per agent in that space, so the panel reads as a tree. Not
